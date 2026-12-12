@@ -1,0 +1,27 @@
+MUZIEKDICTEE — WEBAPP-BUNDEL
+
+Inhoud:
+- index.html: de webapp
+- manifest.webmanifest: installatiegegevens voor iPhone/iPad
+- service-worker.js: cache voor heropenen/offline basisgebruik
+
+BELANGRIJK:
+Een PWA kan niet rechtstreeks vanuit een ChatGPT-bestandsvoorvertoning worden geïnstalleerd.
+De bestanden moeten eerst op een HTTPS-webadres worden geplaatst.
+
+Eenvoudige publicatie via GitHub Pages:
+1. Maak of gebruik een GitHub-account.
+2. Maak een nieuwe publieke repository, bijvoorbeeld 'muziekdictee'.
+3. Upload alle drie bestanden uit deze map naar de hoofdmap van de repository.
+4. Ga naar Settings > Pages.
+5. Kies 'Deploy from a branch', branch 'main', map '/ (root)' en Save.
+6. Wacht tot GitHub het HTTPS-adres toont.
+
+Installeren op iPhone/iPad:
+1. Open het gepubliceerde HTTPS-adres in Safari.
+2. Tik op Deel.
+3. Kies 'Zet op beginscherm'.
+4. Bevestig met 'Voeg toe'.
+
+Opmerking:
+De app is een eerste prototype. Test de audio na publicatie op het toestel.

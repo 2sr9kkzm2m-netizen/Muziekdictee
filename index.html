@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f4f0">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Muziekdictee – versie 1</title>
+<style>
+:root{--ink:#202326;--muted:#697078;--line:#d9d9d3;--paper:#fff;--bg:#f5f4f0;--accent:#286b58;--soft:#e9f1ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}
+header{margin-bottom:20px}h1{font-size:30px;letter-spacing:-.7px;margin:0 0 5px}h2{font-size:18px;margin:0 0 14px}p{color:var(--muted);line-height:1.45;margin:5px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 2px 8px #00000008}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}label{display:block;font-weight:650;font-size:14px;margin-bottom:7px}
+select,input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:white;color:var(--ink);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--accent)}.tempo{display:flex;align-items:center;gap:12px}.tempo strong{font-size:22px;min-width:74px}
+.checks{display:flex;flex-wrap:wrap;gap:9px}.checks label{font-weight:500;margin:0;border:1px solid var(--line);padding:9px 11px;border-radius:999px;display:flex;align-items:center;gap:7px}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white;width:100%}.secondary{background:var(--soft);color:var(--accent);width:100%}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button:disabled{opacity:.45}.small{font-size:13px;color:var(--muted)}
+.status{min-height:22px;color:var(--accent);font-weight:600;font-size:14px;margin-top:10px}
+.staff-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px}
+svg{display:block;min-width:520px;width:100%;height:auto}.hidden{display:none!important}
+.pill{display:inline-block;background:var(--soft);color:var(--accent);padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}
+footer{font-size:13px;color:var(--muted);line-height:1.5;margin:20px 2px}
+@media(max-width:480px){h1{font-size:26px}.card{padding:14px}.grid{gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="pill">VERSIE 1 · RITMISCH + EENVOUDIGE MELODIE</span>
+  <h1>Muziekdictee</h1>
+  <p>Stel je oefening samen, luister naar de piano en schrijf wat je hoort.</p>
+</header>
+
+<section class="card">
+<h2>1. Instellingen</h2>
+<div class="grid">
+ <div class="field"><label for="key">Toonaard</label><select id="key">
+  <option>C majeur</option><option>G majeur</option><option>D majeur</option><option>A majeur</option><option>F majeur</option><option>B♭ majeur</option><option>A mineur</option><option>E mineur</option>
+ </select></div>
+ <div class="field"><label for="meter">Maatsoort</label><select id="meter"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div>
+ <div class="field"><label for="bars">Aantal maten</label><select id="bars"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div>
+ <div class="field"><label for="bpm">Tempo</label><div class="tempo"><strong id="bpmText">80 BPM</strong></div><input id="bpm" type="range" min="40" max="160" step="5" value="80"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Welke noten mogen voorkomen?</h2>
+<div class="checks" id="noteChecks">
+<label><input type="checkbox" value="1" checked> Kwartnoten</label>
+<label><input type="checkbox" value="2" checked> Halve noten</label>
+<label><input type="checkbox" value="4"> Hele noten</label>
+<label><input type="checkbox" value="0.5"> Achtste noten</label>
+</div>
+<p class="small">De lengte is uitgedrukt in tellen. In 6/8 gebruiken we voorlopig een eenvoudige telindeling.</p>
+</section>
+
+<section class="card">
+<h2>3. Welke rusten mogen voorkomen?</h2>
+<div class="checks" id="restChecks">
+<label><input type="checkbox" value="1"> Kwartrust</label>
+<label><input type="checkbox" value="2" checked> Halve rust</label>
+<label><input type="checkbox" value="4"> Hele rust</label>
+<label><input type="checkbox" value="0.5"> Achtste rust</label>
+</div>
+</section>
+
+<section class="card">
+<h2>4. Maak je dictee</h2>
+<button class="primary" id="generate">Genereer nieuw dictee</button>
+<p class="small">De notatie blijft verborgen totdat je op ‘Toon oplossing’ drukt.</p>
+<div class="status" id="status" aria-live="polite">Kies je instellingen en genereer een oefening.</div>
+</section>
+
+<section class="card">
+<h2>5. Luister</h2>
+<div class="actions">
+<button class="secondary" id="play" disabled>▶ Speel volledig</button>
+<button class="secondary" id="replay" disabled>↻ Opnieuw</button>
+</div>
+<p class="small" style="margin-top:10px">Je hoort een korte aftelklik en daarna de melodie met een metronoompuls.</p>
+</section>
+
+<section class="card">
+<h2>6. Schrijf je antwoord op</h2>
+<p>Noteer eerst zelf de noten en ritmes op papier. Je kunt daarna de oplossing bekijken.</p>
+<button class="secondary" id="reveal" disabled>Toon oplossing</button>
+<div id="solution" class="hidden" style="margin-top:15px">
+ <p><strong>Notatie van het dictee</strong></p>
+ <div class="staff-wrap"><svg id="staff" viewBox="0 0 700 180" role="img" aria-label="Notenbalk met de oplossing"></svg></div>
+ <p id="answerText" class="small"></p>
+</div>
+</section>
+
+<footer>
+<strong>Versie 1:</strong> genereert eenstemmige oefeningen met een pianoklank, gekozen toonaard, tempo, maatsoort, notenwaarden, rusten en aantal maten. De notenbalk is een eerste vereenvoudigde weergave. Volgende uitbreidingen kunnen ritmisch dictee zonder toonhoogte, meer notenwaarden, voortekens, intervaldictee, akkoorden, eigen antwoordinvoer en een resultatenoverzicht omvatten.
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let exercise=[];
+const keyScales={
+'C majeur':[60,62,64,65,67,69,71,72],
+'G majeur':[60,62,64,67,69,71,72,74],
+'D majeur':[62,64,66,67,69,71,73,74],
+'A majeur':[57,59,61,62,64,66,68,69],
+'F majeur':[60,62,64,65,67,69,70,72],
+'B♭ majeur':[58,60,62,63,65,67,69,70],
+'A mineur':[57,59,60,62,64,65,67,69],
+'E mineur':[59,60,62,64,66,67,69,71]
+};
+const noteNames=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function midiName(n){return noteNames[n%12]+(Math.floor(n/12)-1)}
+function piano(freq,duration,when){
+ const ctx=audioCtx(); const t=when??ctx.currentTime;
+ const gain=ctx.createGain(); gain.connect(ctx.destination);
+ gain.gain.setValueAtTime(0.0001,t); gain.gain.exponentialRampToValueAtTime(.22,t+.012);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.08,duration));
+ [1,2,3].forEach((h,i)=>{const o=ctx.createOscillator();const g=ctx.createGain();o.type='triangle';o.frequency.value=freq*h;g.gain.value=[1,.23,.08][i];o.connect(g);g.connect(gain);o.start(t);o.stop(t+duration+.03)});
+ gain.gain.setValueAtTime(.0001,t+duration+.02);
+}
+let ctx;
+function audioCtx(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+function clickSound(t,accent=false){const c=audioCtx();const o=c.createOscillator(),g=c.createGain();o.frequency.value=accent?1100:760;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.055);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}
+$('bpm').addEventListener('input',e=>$('bpmText').textContent=e.target.value+' BPM');
+function selected(id){return [...$(id).querySelectorAll('input:checked')].map(x=>Number(x.value))}
+function generate(){
+ const durations=selected('noteChecks'), rests=selected('restChecks');
+ if(!durations.length){$('status').textContent='Selecteer minstens één notenwaarde.';return}
+ const meter=Number($('meter').value),bars=Number($('bars').value),scale=keyScales[$('key').value];
+ const allowed=[...durations,...rests.map(x=>-x)];
+ exercise=[];
+ for(let b=0;b<bars;b++){
+  let left=meter,events=[],guard=0;
+  while(left>0.001&&guard++<100){
+   let choices=allowed.filter(v=>Math.abs(v)<=left+0.001);
+   if(!choices.length){choices=[.5];}
+   let v=choices[Math.floor(Math.random()*choices.length)];
+   if(v>0){events.push({dur:v,note:scale[Math.floor(Math.random()*scale.length)]})}
+   else events.push({dur:-v,rest:true});
+   left=Math.round((left-Math.abs(v))*100)/100;
+  }
+  exercise.push(events);
+ }
+ $('status').textContent=`Dictee klaar: ${bars} maten in ${$('key').value}, ${meter}/4, ${$('bpm').value} BPM.`;
+ $('play').disabled=$('replay').disabled=$('reveal').disabled=false;
+ $('solution').classList.add('hidden');
+}
+function playAll(){
+ if(!exercise.length)return;
+ const c=audioCtx(),bpm=Number($('bpm').value),beat=60/bpm;
+ const meter=Number($('meter').value),start=c.currentTime+.35;
+ clickSound(start,true);clickSound(start+beat,true);clickSound(start+2*beat,true);clickSound(start+3*beat,true);
+ let cursor=start+4*beat;
+ exercise.forEach((bar,bi)=>{
+  let pos=0;
+  bar.forEach(ev=>{
+   const t=cursor+pos*beat;
+   if(ev.note){const f=440*Math.pow(2,(ev.note-69)/12);piano(f,Math.max(.12,ev.dur*beat*.88),t)}
+   pos+=ev.dur;
+  });
+  cursor+=meter*beat;
+ });
+ $('status').textContent='Dictee wordt afgespeeld…';
+}
+$('generate').onclick=generate;$('play').onclick=playAll;$('replay').onclick=playAll;
+$('reveal').onclick=()=>{drawStaff();$('solution').classList.remove('hidden')};
+function drawStaff(){
+ const svg=$('staff');svg.innerHTML='';
+ const NS='http://www.w3.org/2000/svg';
+ function el(tag,attrs,text){const e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;svg.appendChild(e);return e}
+ const meter=Number($('meter').value),width=700,left=45,barW=620/exercise.length;
+ [55,67,79,91,103].forEach(y=>el('line',{x1:35,y1:y,x2:680,y2:y,stroke:'#222','stroke-width':1}));
+ el('text',{x:8,y:91,'font-size':38,fill:'#222'},'𝄞');
+ el('text',{x:35,y:35,'font-size':13,fill:'#222'},$('key').value+' · '+meter+'/4');
+ exercise.forEach((bar,bi)=>{
+  const x0=left+bi*barW;el('line',{x1:x0,y1:48,x2:x0,y2:111,stroke:'#555','stroke-width':1});
+  let total=bar.reduce((s,e)=>s+e.dur,0),pos=0;
+  bar.forEach(ev=>{
+   const x=x0+12+(pos/total)*(barW-24);
+   if(ev.rest){el('text',{x,y:83,'font-size':17,'text-anchor':'middle',fill:'#222'},ev.dur===2?'𝄼':ev.dur===4?'𝄻':'𝄽')}
+   else{
+    const midi=ev.note,steps=(midi-60);const y=103-steps*3;
+    if(y<45||y>110){el('line',{x1:x-8,y1:y,x2:x+8,y2:y,stroke:'#222'})}
+    el('ellipse',{cx:x,cy:y,rx:7,ry:5,fill:ev.dur>=2?'white':'#222',stroke:'#222','stroke-width':1.4});
+    if(ev.dur<2)el('line',{x1:x+6,y1:y,x2:x+6,y2:y-28,stroke:'#222','stroke-width':1.5});
+   }
+   pos+=ev.dur;
+  });
+ });
+ el('line',{x1:680,y1:48,x2:680,y2:111,stroke:'#555','stroke-width':1});
+ $('answerText').textContent=exercise.map((bar,i)=>'Maat '+(i+1)+': '+bar.map(e=>e.rest?`rust ${e.dur} tel`:`${midiName(e.note)} (${e.dur} tel)`).join(' · ')).join(' | ');
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+</body></html>
